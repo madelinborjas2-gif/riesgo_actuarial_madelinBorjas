@@ -26,7 +26,8 @@ def cargar_base():
 modelo, metadata = cargar_modelo()
 df = cargar_base()
 
-mapa = {int(k): v for k, v in metadata['mapa_riesgo'].items()}
+mapa_raw = metadata.get('mapa_riesgo') or metadata.get('clases') or {0: 'Bajo', 1: 'Medio', 2: 'Alto'}
+mapa = {int(k): v for k, v in mapa_raw.items()}
 
 st.caption(metadata['nombre_modelo'])
 
