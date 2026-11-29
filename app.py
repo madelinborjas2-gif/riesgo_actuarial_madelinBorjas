@@ -4,7 +4,7 @@ import streamlit as st
 from openai import OpenAI
 
 st.set_page_config(page_title='Riesgo actuarial', layout='centered')
-st.title('Predicción de riesgo actuarial-Su Nombre-UTH-Computación en la nube')
+st.title('Predicción de riesgo actuarial-Madelin Borjas-UTH-Computación en la nube')
 
 @st.cache_resource
 def cargar_modelo():
@@ -26,9 +26,10 @@ def cargar_base():
 modelo, metadata = cargar_modelo()
 df = cargar_base()
 
-mapa = {int(k): v for k, v in metadata['mapa_riesgo'].items()}
+mapa_raw = metadata.get('mapa_riesgo') or metadata.get('clases') or {0: 'Bajo', 1: 'Medio', 2: 'Alto'}
+mapa = {int(k): v for k, v in mapa_raw.items()}
 
-st.caption(metadata['nombre_modelo'])
+st.caption(metadata.get('nombre_modelo') or metadata.get('modelo') or 'Modelo K-Means de Riesgo Actuarial')
 
 with st.form('datos'):
 
@@ -106,7 +107,7 @@ if enviar:
             )
 
             respuesta = client.chat.completions.create(
-                model="openai/gpt-oss-20b",
+                model="llama-3.3-70b-versatile",
                 messages=[
                     {
                         "role": "system",
