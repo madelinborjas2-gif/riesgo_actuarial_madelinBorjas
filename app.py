@@ -29,7 +29,7 @@ df = cargar_base()
 mapa_raw = metadata.get('mapa_riesgo') or metadata.get('clases') or {0: 'Bajo', 1: 'Medio', 2: 'Alto'}
 mapa = {int(k): v for k, v in mapa_raw.items()}
 
-st.caption(metadata['nombre_modelo'])
+st.caption(metadata.get('nombre_modelo') or metadata.get('modelo') or 'Modelo K-Means de Riesgo Actuarial')
 
 with st.form('datos'):
 
