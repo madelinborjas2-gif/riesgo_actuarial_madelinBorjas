@@ -100,39 +100,50 @@ if enviar:
         '''
 
         try:
-
             client = OpenAI(
                 api_key=api_key,
                 base_url="https://api.groq.com/openai/v1"
             )
 
-            respuesta = client.chat.completions.create(
-                model="llama-3.3-70b-versatile",
-                messages=[
-                    {
-                        "role": "system",
-                        "content": "Eres un asesor actuarial profesional."
-                    },
-                    {
-                        "role": "user",
-                        "content": prompt
-                    }
-                ]
-            )
+            excluidos = ("whisper", "guard", "tts", "orpheus")
+            modelos_disponibles = [
+                m.id for m in client.models.list().data
+                if not any(palabra in m.id.lower() for palabra in excluidos)
+            ]
 
-            texto = respuesta.choices[0].message.content
+            texto = None
+            ultimo_error = ""
 
-            st.info(texto)
+            for m in modelos_disponibles:
+                try:
+                    respuesta = client.chat.completions.create(
+                        model=m,
+                        messages=[
+                            {
+                                "role": "system",
+                                "content": "Eres un asesor actuarial profesional."
+                            },
+                            {
+                                "role": "user",
+                                "content": prompt
+                            }
+                        ]
+                    )
+                    texto = respuesta.choices[0].message.content
+                    break
+                except Exception as err_modelo:
+                    ultimo_error = f"({m}): {err_modelo}"
+
+            if texto:
+                st.info(texto)
+            else:
+                st.warning(f"No se pudo generar respuesta. Modelos detectados: {modelos_disponibles}. Detalle: {ultimo_error}")
 
         except Exception as e:
-
             st.warning(f'Error con Groq: {e}')
 
     else:
-
-        st.warning(
-            'Agregue GROQ_API_KEY en los secretos de Streamlit.'
-        )
+        st.warning('Agregue GROQ_API_KEY en los secretos de Streamlit.')
 
 st.divider()
 
@@ -140,5 +151,5 @@ st.write('Vista rápida de la base principal')
 
 st.dataframe(
     df.head(20),
-    use_container_width=True
+    width='stretch'
 )
